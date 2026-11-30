@@ -62,6 +62,11 @@ All time-series models use a strict chronological split (**80% Train** = `1,756`
 * **Task:** Predict individual trip duration (`Duration_Mins`) across `1,154` trips (`30` encoded features) and flag high-duration trips (`>= 24.03 mins`).
 * **Winning Model:** **`Linear Regression [Log-Target]`** achieved **`R² = 60.72%`**, **`RMSE = 10.84 mins`**, and **`F1 = 56.25%`**, outperforming tree regressors by capturing multiplicative distance-to-duration scaling without overfitting outlier trips.
 
+#### 1. Step 4 — Trip-Level Duration Prediction (Log-Target Regression)
+* **Task:** Predict individual trip duration (`Duration_Mins`) across `1,150` leak-free samples (`920` train / `230` test, `28` encoded features) and flag high-duration trips exceeding the training mean (`>= 22.86 mins`).
+* **Winning Model:** **`XGBoost (Tuned for Small N) [Log-Target]`** achieved **`R² = 66.40%`**, **`RMSE = 16.93 mins`**, and **`MAE = 8.08 mins`**, outperforming regularized tree ensembles (`63.48%–65.35%` $R^2$) and avoiding the severe exponentiation blow-up seen in unregularized `Linear Regression [Log-Target]` (`R² = -267.40%`, `RMSE = 55.99 mins`).
+* **High-Duration Detection (`>= 22.86 mins`):** Achieved **`81.74%` accuracy** (`188/230` test trips), **`77.46%` precision**, **`67.90%` recall**, and **`72.37%` F1-score** (`TP: 55 | TN: 133 | FP: 16 | FN: 26`).
+
 #### 2. Step 5 — 4-Hour Block Surge Classification (Ranked by PR-AUC)
 Because surge windows represent a minority class (`12.2%` train / `18.9%` test), models are ranked primarily by **PR-AUC** (Precision-Recall Area Under the Curve) alongside **Balanced Accuracy** and **Surge F1-Score**:
 
